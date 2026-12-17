@@ -4,7 +4,8 @@ window.MaterialsView = {
   currentFilters: {
     search: '',
     category: '',
-    course: ''
+    course: '',
+    uploadedBy: ''
   },
   showMoreFilters: false,
 
@@ -20,6 +21,7 @@ window.MaterialsView = {
 
         <!-- Filter Bar -->
         <div class="filter-bar">
+          <!-- Always Visible: Search + 2 Primary Filters -->
           <input 
             type="search" 
             id="materialsSearch" 
@@ -47,13 +49,30 @@ window.MaterialsView = {
             </select>
           </div>
 
+          <!-- Toggle More Filters -->
           <button id="toggleMoreFilters" class="btn btn-secondary btn-sm">
             ${this.showMoreFilters ? '▲' : '▼'} More Filters
           </button>
 
-          <button id="refreshMaterials" class="btn btn-secondary btn-sm">
-            🔄 Refresh
-          </button>
+          <!-- Reset Filters (only when filters active) -->
+          ${this.hasActiveFilters() ? `
+            <button id="resetFilters" class="btn btn-secondary btn-sm reset-filters-btn">
+              ✕ Reset Filters
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- Collapsible Secondary Filters -->
+        <div id="secondaryFilters" class="secondary-filters" style="display: ${this.showMoreFilters ? 'flex' : 'none'}">
+          <div class="filter-group">
+            <label>Uploaded By:</label>
+            <select id="materialsUploader" class="filter-select">
+              <option value="">All Uploaders</option>
+              <option value="Professor">Professor</option>
+              <option value="Teaching Assistant">Teaching Assistant</option>
+              <option value="Student">Student</option>
+            </select>
+          </div>
         </div>
 
         <!-- Materials List -->
@@ -88,6 +107,13 @@ window.MaterialsView = {
   async loadLiveMaterials() {
     // TODO: Implement live API call
     return [];
+  },
+
+  hasActiveFilters() {
+    return this.currentFilters.search.trim() !== '' ||
+           this.currentFilters.category !== '' ||
+           this.currentFilters.course !== '' ||
+           this.currentFilters.uploadedBy !== '';
   },
 
   loadCourses() {
@@ -164,16 +190,26 @@ window.MaterialsView = {
   },
 
   renderEmptyState() {
+    const hasFilters = this.hasActiveFilters();
+
     return `
       <div class="empty-state">
         <div class="empty-state-icon">📚</div>
-        <h3 class="empty-state-title">No materials found</h3>
+        <h3 class="empty-state-title">${hasFilters ? 'No items match your current filters.' : 'No materials found'}</h3>
         <p class="empty-state-message">
-          Try adjusting your filters or be the first to upload study materials!
+          ${hasFilters 
+            ? 'Try adjusting your search or filters to see more results.' 
+            : 'Be the first to upload study materials!'}
         </p>
-        <button class="btn btn-primary" onclick="MaterialsView.openUploadModal()">
-          📤 Upload Resource
-        </button>
+        ${hasFilters ? `
+          <button class="btn btn-primary" onclick="MaterialsView.resetFilters()">
+            Reset Filters
+          </button>
+        ` : `
+          <button class="btn btn-primary" onclick="MaterialsView.openUploadModal()">
+            📤 Upload Resource
+          </button>
+        `}
       </div>
     `;
   },
@@ -208,11 +244,57 @@ window.MaterialsView = {
       });
     }
 
-    // Refresh
-    const refreshBtn = document.getElementById('refreshMaterials');
-    if (refreshBtn) {
-      refreshBtn.addEventListener('click', () => this.loadData());
+    // Uploader filter
+    const uploaderSelect = document.getElementById('materialsUploader');
+    if (uploaderSelect) {
+      uploaderSelect.value = this.currentFilters.uploadedBy;
+      uploaderSelect.addEventListener('change', (e) => {
+        this.currentFilters.uploadedBy = e.target.value;
+        this.loadData();
+      });
     }
+
+    // Toggle More Filters
+    const toggleBtn = document.getElementById('toggleMoreFilters');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        this.showMoreFilters = !this.showMoreFilters;
+        const secondaryFilters = document.getElementById('secondaryFilters');
+        if (secondaryFilters) {
+          secondaryFilters.style.display = this.showMoreFilters ? 'flex' : 'none';
+        }
+        toggleBtn.innerHTML = `${this.showMoreFilters ? '▲' : '▼'} More Filters`;
+      });
+    }
+
+    // Reset Filters
+    const resetBtn = document.getElementById('resetFilters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => this.resetFilters());
+    }
+  },
+
+  resetFilters() {
+    this.currentFilters = {
+      search: '',
+      category: '',
+      course: '',
+      uploadedBy: ''
+    };
+
+    const searchInput = document.getElementById('materialsSearch');
+    if (searchInput) searchInput.value = '';
+
+    const categorySelect = document.getElementById('materialsCategory');
+    if (categorySelect) categorySelect.value = '';
+
+    const courseSelect = document.getElementById('materialsCourse');
+    if (courseSelect) courseSelect.value = '';
+
+    const uploaderSelect = document.getElementById('materialsUploader');
+    if (uploaderSelect) uploaderSelect.value = '';
+
+    this.loadData();
   },
 
   downloadMaterial(materialId) {

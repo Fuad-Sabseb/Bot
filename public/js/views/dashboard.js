@@ -3,9 +3,12 @@
 
 window.DashboardView = {
   currentFilters: {
+    search: '',
     status: 'ALL',
-    type: 'ALL'
+    type: 'ALL',
+    course: 'ALL'
   },
+  showMoreFilters: false,
 
   render() {
     const mainContent = document.getElementById('mainContent');
@@ -38,10 +41,19 @@ window.DashboardView = {
 
         <!-- Filter Bar -->
         <div class="filter-bar">
+          <!-- Always Visible: Search + 2 Primary Filters -->
+          <input 
+            type="search" 
+            id="dashboardSearch" 
+            class="filter-search" 
+            placeholder="🔍 Search assignments..."
+            value="${this.currentFilters.search}"
+          />
+
           <div class="filter-group">
             <label>Status:</label>
             <select id="statusFilter" class="filter-select">
-              <option value="ALL">All Categories</option>
+              <option value="ALL">All Statuses</option>
               <option value="UPCOMING">Upcoming / Due Soon</option>
               <option value="SUBMITTED">Submitted</option>
               <option value="OVERDUE">Overdue</option>
@@ -58,9 +70,27 @@ window.DashboardView = {
             </select>
           </div>
 
-          <button id="refreshDashboard" class="btn btn-secondary btn-sm">
-            🔄 Refresh
+          <!-- Toggle More Filters -->
+          <button id="toggleMoreFilters" class="btn btn-secondary btn-sm">
+            ${this.showMoreFilters ? '▲' : '▼'} More Filters
           </button>
+
+          <!-- Reset Filters (only when filters active) -->
+          ${this.hasActiveFilters() ? `
+            <button id="resetFilters" class="btn btn-secondary btn-sm reset-filters-btn">
+              ✕ Reset Filters
+            </button>
+          ` : ''}
+        </div>
+
+        <!-- Collapsible Secondary Filters -->
+        <div id="secondaryFilters" class="secondary-filters" style="display: ${this.showMoreFilters ? 'flex' : 'none'}">
+          <div class="filter-group">
+            <label>Course:</label>
+            <select id="courseFilter" class="filter-select">
+              <option value="ALL">All Courses</option>
+            </select>
+          </div>
         </div>
 
         <!-- Assignments List -->
@@ -90,6 +120,11 @@ window.DashboardView = {
 
       this.updateStats(data.summary);
       this.renderAssignments(data.assignments);
+      
+      // Load courses into filter dropdown
+      if (data.courses) {
+        this.loadCoursesFilter(data.courses);
+      }
     } catch (error) {
       console.error('Error loading dashboard data:', error);
       this.showError('Failed to load assignments. Please try again.');
@@ -102,7 +137,8 @@ window.DashboardView = {
     
     return {
       summary,
-      assignments: this.filterAssignments(assignments)
+      assignments: this.filterAssignments(assignments),
+      courses: window.DemoDataHelpers.getCourses()
     };
   },
 
@@ -134,6 +170,17 @@ window.DashboardView = {
   filterAssignments(assignments) {
     let filtered = [...assignments];
 
+    // Filter by search query
+    if (this.currentFilters.search.trim()) {
+      const query = this.currentFilters.search.toLowerCase();
+      filtered = filtered.filter(a => 
+        a.title.toLowerCase().includes(query) ||
+        a.description.toLowerCase().includes(query) ||
+        a.courseCode.toLowerCase().includes(query) ||
+        a.courseName.toLowerCase().includes(query)
+      );
+    }
+
     // Filter by status
     if (this.currentFilters.status !== 'ALL') {
       filtered = filtered.filter(a => a.status === this.currentFilters.status);
@@ -144,7 +191,19 @@ window.DashboardView = {
       filtered = filtered.filter(a => a.type === this.currentFilters.type);
     }
 
+    // Filter by course
+    if (this.currentFilters.course !== 'ALL') {
+      filtered = filtered.filter(a => a.courseCode === this.currentFilters.course);
+    }
+
     return filtered;
+  },
+
+  hasActiveFilters() {
+    return this.currentFilters.search.trim() !== '' ||
+           this.currentFilters.status !== 'ALL' ||
+           this.currentFilters.type !== 'ALL' ||
+           this.currentFilters.course !== 'ALL';
   },
 
   updateStats(summary) {
@@ -153,6 +212,15 @@ window.DashboardView = {
     document.getElementById('metricSubmitted').textContent = summary.submitted || 0;
     document.getElementById('metricOverdue').textContent = summary.overdue || 0;
     document.getElementById('metricGraded').textContent = summary.graded || 0;
+  },
+
+  loadCoursesFilter(courses) {
+    const courseSelect = document.getElementById('courseFilter');
+    if (!courseSelect) return;
+
+    courseSelect.innerHTML = '<option value="ALL">All Courses</option>' +
+      courses.map(c => `<option value="${c.code}">${c.code} - ${c.title}</option>`).join('');
+    courseSelect.value = this.currentFilters.course;
   },
 
   renderAssignments(assignments) {
@@ -261,20 +329,19 @@ window.DashboardView = {
   },
 
   renderEmptyState() {
-    const filters = this.currentFilters;
-    const hasFilters = filters.status !== 'ALL' || filters.type !== 'ALL';
+    const hasFilters = this.hasActiveFilters();
 
     return `
       <div class="empty-state">
         <div class="empty-state-icon">📋</div>
-        <h3 class="empty-state-title">No assignments found</h3>
+        <h3 class="empty-state-title">${hasFilters ? 'No items match your current filters.' : 'No assignments found'}</h3>
         <p class="empty-state-message">
           ${hasFilters 
-            ? 'Try adjusting your filters to see more results.' 
+            ? 'Try adjusting your search or filters to see more results.' 
             : 'You have no assignments at the moment.'}
         </p>
         ${hasFilters ? `
-          <button class="btn btn-secondary" onclick="DashboardView.resetFilters()">
+          <button class="btn btn-primary" onclick="DashboardView.resetFilters()">
             Reset Filters
           </button>
         ` : ''}
@@ -283,6 +350,15 @@ window.DashboardView = {
   },
 
   setupEventListeners() {
+    // Search input
+    const searchInput = document.getElementById('dashboardSearch');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        this.currentFilters.search = e.target.value;
+        this.loadData();
+      });
+    }
+
     // Status filter
     const statusFilter = document.getElementById('statusFilter');
     if (statusFilter) {
@@ -303,19 +379,56 @@ window.DashboardView = {
       });
     }
 
-    // Refresh button
-    const refreshBtn = document.getElementById('refreshDashboard');
-    if (refreshBtn) {
-      refreshBtn.addEventListener('click', () => {
+    // Course filter
+    const courseFilter = document.getElementById('courseFilter');
+    if (courseFilter) {
+      courseFilter.value = this.currentFilters.course;
+      courseFilter.addEventListener('change', (e) => {
+        this.currentFilters.course = e.target.value;
         this.loadData();
       });
+    }
+
+    // Toggle More Filters
+    const toggleBtn = document.getElementById('toggleMoreFilters');
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', () => {
+        this.showMoreFilters = !this.showMoreFilters;
+        const secondaryFilters = document.getElementById('secondaryFilters');
+        if (secondaryFilters) {
+          secondaryFilters.style.display = this.showMoreFilters ? 'flex' : 'none';
+        }
+        toggleBtn.innerHTML = `${this.showMoreFilters ? '▲' : '▼'} More Filters`;
+      });
+    }
+
+    // Reset Filters
+    const resetBtn = document.getElementById('resetFilters');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => this.resetFilters());
     }
   },
 
   resetFilters() {
-    this.currentFilters = { status: 'ALL', type: 'ALL' };
-    document.getElementById('statusFilter').value = 'ALL';
-    document.getElementById('typeFilter').value = 'ALL';
+    this.currentFilters = { 
+      search: '', 
+      status: 'ALL', 
+      type: 'ALL',
+      course: 'ALL'
+    };
+    
+    const searchInput = document.getElementById('dashboardSearch');
+    if (searchInput) searchInput.value = '';
+    
+    const statusFilter = document.getElementById('statusFilter');
+    if (statusFilter) statusFilter.value = 'ALL';
+    
+    const typeFilter = document.getElementById('typeFilter');
+    if (typeFilter) typeFilter.value = 'ALL';
+    
+    const courseFilter = document.getElementById('courseFilter');
+    if (courseFilter) courseFilter.value = 'ALL';
+    
     this.loadData();
   },
 
