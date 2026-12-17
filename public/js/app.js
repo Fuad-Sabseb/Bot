@@ -355,8 +355,8 @@ async function loadDashboard() {
   if (!token) {
     container.innerHTML = `
       <div style="text-align:center; padding: 3rem; background: white; border-radius: 8px; border: 1px solid var(--neutral-200);">
-        <h3>Welcome to Campus Super App Academic Portal</h3>
-        <p style="color: var(--neutral-600); margin: 0.5rem 0 1.5rem;">Please log in with your Campus ID to view your enrolled courses and assignments.</p>
+        <h3>Welcome to JU Software Eng. Portal</h3>
+        <p style="color: var(--neutral-600); margin: 0.5rem 0 1.5rem;">2nd Year Section 2 — Please log in with your Campus ID to view your enrolled courses and assignments.</p>
         <button class="btn btn-primary" onclick="document.getElementById('authModal').classList.remove('hidden')">Log In Now</button>
       </div>
     `;
