@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>JU Software Eng. — 2nd Year Section 2</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="stylesheet" href="/css/style.css?v=3.0.0" />
+  <link rel="stylesheet" href="/css/sidebar-layout.css?v=3.0.0" />
+  <link rel="stylesheet" href="/css/views.css?v=3.0.0" />
+</head>
+<body class="sidebar-layout">
+
+  <!-- Left Sidebar Navigation -->
+  <aside id="sidebar" class="sidebar">
+    <!-- Brand Header -->
+    <div class="sidebar-brand">
+      <img src="/logo.svg" alt="JU Software Eng Logo" class="sidebar-logo">
+      <div class="sidebar-brand-text">
+        <span class="sidebar-brand-name">JU Software Eng.</span>
+        <span class="sidebar-brand-badge">2nd Year | Sec. 2</span>
+      </div>
+    </div>
+
+    <!-- Navigation Links -->
+    <nav class="sidebar-nav">
+      <!-- Study Section -->
+      <div class="nav-section">
+        <div class="nav-section-header">Study</div>
+        <a href="#" class="nav-link active" data-view="dashboard">
+          <span class="nav-icon">📋</span>
+          <span class="nav-text">Dashboard</span>
+        </a>
+        <a href="#" class="nav-link" data-view="groups">
+          <span class="nav-icon">👥</span>
+          <span class="nav-text">Assignments & Groups</span>
+        </a>
+        <a href="#" class="nav-link" data-view="materials">
+          <span class="nav-icon">📚</span>
+          <span class="nav-text">Learning Materials</span>
+        </a>
+        <a href="#" class="nav-link" data-view="archive">
+          <span class="nav-icon">🏛️</span>
+          <span class="nav-text">Past Exams Archive</span>
+        </a>
+        <a href="#" class="nav-link" data-view="quizzes">
+          <span class="nav-icon">🎯</span>
+          <span class="nav-text">Quizzes & Practice</span>
+        </a>
+      </div>
+
+      <!-- Collaborate Section -->
+      <div class="nav-section">
+        <div class="nav-section-header">Collaborate</div>
+        <a href="#" class="nav-link" data-view="blog">
+          <span class="nav-icon">✍️</span>
+          <span class="nav-text">Community Blog</span>
+        </a>
+        <a href="#" class="nav-link" data-view="ai">
+          <span class="nav-icon">🤖</span>
+          <span class="nav-text">AI Assistant</span>
+        </a>
+      </div>
+
+      <!-- Role-Based Section -->
+      <div class="nav-section" id="roleBasedSection" style="display: none;">
+        <div class="nav-section-header">Administration</div>
+        <a href="#" class="nav-link" data-view="teacher" id="teacherNavLink">
+          <span class="nav-icon">🎓</span>
+          <span class="nav-text">Instructor Console</span>
+        </a>
+        <a href="#" class="nav-link" data-view="moderation" id="moderationNavLink">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-text">Moderation Queue</span>
+        </a>
+        <a href="#" class="nav-link" data-view="admin" id="adminNavLink">
+          <span class="nav-icon">🧑‍💼</span>
+          <span class="nav-text">Admin Analytics</span>
+        </a>
+      </div>
+    </nav>
+
+    <!-- Bottom Utilities -->
+    <div class="sidebar-footer">
+      <button id="telegramSettingsBtn" class="sidebar-btn">
+        <span>⚙️</span>
+        <span>Telegram & Settings</span>
+      </button>
+      <button id="apiServerBtn" class="sidebar-btn">
+        <span id="connectionStatusIcon">🌐</span>
+        <span id="connectionStatusText">API Server</span>
+      </button>
+      <button id="userProfileBtn" class="sidebar-btn sidebar-btn-primary">
+        <span>👤</span>
+        <span id="sidebarUsername">Login / Switch</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Sidebar Backdrop (Mobile) -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+  <!-- Main App Container -->
+  <div class="app-container">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <button id="sidebarToggle" class="sidebar-toggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      
+      <h1 id="pageTitle" class="page-title">Dashboard</h1>
+
+      <div class="topbar-actions">
+        <!-- Connection Status Pill -->
+        <div id="statusPill" class="status-pill status-demo">
+          <span id="statusDot" class="status-dot"></span>
+          <span id="statusLabel">Demo Mode</span>
+        </div>
+
+        <!-- Notifications Bell -->
+        <button id="notifBellBtn" class="topbar-btn" title="Notifications">
+          🔔
+          <span id="notifBadge" class="topbar-badge" style="display: none;">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Notification Dropdown -->
+    <div id="notifDropdown" class="notifications-dropdown">
+      <div class="notif-header">
+        <strong>Notifications</strong>
+        <button id="markAllReadBtn" class="btn btn-sm btn-secondary">Mark All Read</button>
+      </div>
+      <div id="notifList" class="notif-list">
+        <div class="notif-empty">No notifications</div>
+      </div>
+    </div>
+
+    <!-- Main Content Area -->
+    <main id="mainContent" class="main-content">
+      <!-- Content views will be loaded here -->
+    </main>
+  </div>
+
+  <!-- Modals will be loaded via JS -->
+  <div id="modalsContainer"></div>
+
+  <!-- Scripts -->
+  <script src="/js/demo-data.js?v=3.0.0"></script>
+  <script src="/js/router.js?v=3.0.0"></script>
+  <script src="/js/views/dashboard.js?v=3.0.0"></script>
+  <script src="/js/views/materials.js?v=3.0.0"></script>
+  <script src="/js/views/placeholder-views.js?v=3.0.0"></script>
+  <script src="/js/app-shell.js?v=3.0.0"></script>
+</body>
+</html>
